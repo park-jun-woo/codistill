@@ -1,62 +1,62 @@
 # codistill
 
 <p align="center">
-  <img src="codistill.webp" alt="codistill — extract structured specs from web framework source code" width="480">
+  <img src="codistill.webp" alt="웹 프레임워크 소스에서 구조화된 명세를 추출하는 codistill" width="480">
 </p>
 
 [![Version](https://img.shields.io/badge/version-v0.1.11-blue.svg)](https://github.com/park-jun-woo/codistill/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/codistill)](https://skills.sh/park-jun-woo/codistill)
 
-**Stop writing API specs by hand.** codist reads your web framework source code and extracts OpenAPI specs, DDL schemas, and SQL query skeletons — automatically.
+**API 명세를 자동으로 작성합니다.** codist는 웹 프레임워크 소스를 읽어 OpenAPI 명세, DDL 스키마, SQL 쿼리의 기본 구조를 추출합니다.
 
-- OpenAPI 3.0 spec from source code in seconds, not hours
-- Merge with existing openapi.yaml — router registration is ground truth
-- DDL migrations merged into clean per-table snapshots (ALTER COLUMN supported)
-- sqlc query scaffolding with ratchet workflow
-- Zero runtime overhead — pure static analysis, no instrumentation
+- 소스에서 몇 초 만에 OpenAPI 3.0 명세 생성
+- 라우터 등록 정보를 기준으로 기존 openapi.yaml에 병합
+- DDL 마이그레이션을 테이블별 스냅숏으로 병합(ALTER COLUMN 지원)
+- 래칫 방식으로 sqlc 쿼리 초안 작성
+- 정적 분석만 수행해 계측이나 런타임 부담 없음
 
-## Quickstart
+## 빠른 시작
 
 ```bash
 npx skills add park-jun-woo/codistill
 ```
 
-Or install the CLI directly (requires [Go](https://go.dev/dl/)):
+[Go](https://go.dev/dl/)가 있다면 CLI를 직접 설치할 수 있습니다.
 
 ```bash
 git clone https://github.com/park-jun-woo/codistill.git
 cd codistill && make install
 ```
 
-Then scan your project:
+프로젝트를 스캔합니다.
 
 ```bash
 codist scan --openapi ./my-project
 ```
 
-## Supported Frameworks
+## 지원 프레임워크
 
-| Framework | Language | Status |
+| 프레임워크 | 언어 | 상태 |
 |---|---|---|
-| **Go + Gin** | Go | Stable — `go/ast` + `go/types`, oapi-codegen `.gen.go` supported |
-| **Fiber** | Go | Stable — tree-sitter, `fiber.New()` + `app.Get()` routing |
-| **Echo** | Go | Stable — tree-sitter, `echo.New()` + `e.GET()` routing |
-| **NestJS** | TypeScript | Stable — tree-sitter, decorator-based extraction |
-| **Fastify** | TypeScript | Stable — tree-sitter, `fastify.get()` + schema-based validation |
-| **Hono** | TypeScript | Stable — tree-sitter, `app.get()` routing with middleware |
-| **FastAPI** | Python | Stable — tree-sitter, Pydantic model extraction |
-| **Flask** | Python | Stable — tree-sitter, `@app.route()` decorator extraction |
-| **Django** | Python | Stable — tree-sitter, `urlpatterns` + `ViewSet` extraction |
-| **Express** | TypeScript | Stable — tree-sitter, function-call routing, cross-file router mount |
-| **Spring Boot** | Java | Stable — tree-sitter, annotation-based extraction |
-| **Quarkus** | Java | Stable — tree-sitter, JAX-RS annotation extraction |
-| **ASP.NET Core** | C# | Stable — tree-sitter, `[HttpGet]`/`[Route]` attribute extraction |
-| **Supabase Edge Functions** | Deno TypeScript | Stable — file-system routing, `serve()`/`Deno.serve()` extraction |
-| **Actix Web** | Rust | Stable — tree-sitter, `#[get]`/`web::resource()` macro extraction |
-| **Laravel** | PHP | Stable — tree-sitter, `Route::get()` + resource controller extraction |
+| **Go + Gin** | Go | 안정판. `go/ast`와 `go/types`, oapi-codegen `.gen.go` 지원 |
+| **Fiber** | Go | 안정판. tree-sitter, `fiber.New()`와 `app.Get()` 라우팅 |
+| **Echo** | Go | 안정판. tree-sitter, `echo.New()`와 `e.GET()` 라우팅 |
+| **NestJS** | TypeScript | 안정판. tree-sitter, 데코레이터 기반 추출 |
+| **Fastify** | TypeScript | 안정판. tree-sitter, `fastify.get()` 및 스키마 검증 |
+| **Hono** | TypeScript | 안정판. tree-sitter, 미들웨어 포함 `app.get()` 라우팅 |
+| **FastAPI** | Python | 안정판. tree-sitter, Pydantic 모델 추출 |
+| **Flask** | Python | 안정판. tree-sitter, `@app.route()` 데코레이터 추출 |
+| **Django** | Python | 안정판. tree-sitter, `urlpatterns` 및 `ViewSet` 추출 |
+| **Express** | TypeScript | 안정판. tree-sitter, 함수 호출 라우팅과 파일 간 라우터 연결 |
+| **Spring Boot** | Java | 안정판. tree-sitter, 애너테이션 추출 |
+| **Quarkus** | Java | 안정판. tree-sitter, JAX-RS 애너테이션 추출 |
+| **ASP.NET Core** | C# | 안정판. tree-sitter, `[HttpGet]`/`[Route]` 속성 추출 |
+| **Supabase Edge Functions** | Deno TypeScript | 안정판. 파일 기반 라우팅, `serve()`/`Deno.serve()` 추출 |
+| **Actix Web** | Rust | 안정판. tree-sitter, `#[get]`/`web::resource()` 추출 |
+| **Laravel** | PHP | 안정판. tree-sitter, `Route::get()` 및 리소스 컨트롤러 추출 |
 
-Framework is auto-detected from `go.mod`, `package.json`, `requirements.txt`, `pom.xml`/`build.gradle`, `*.csproj`, `Cargo.toml`, `composer.json`, or `supabase/functions/`. Override with `--framework`:
+`go.mod`, `package.json`, `requirements.txt`, `pom.xml`/`build.gradle`, `*.csproj`, `Cargo.toml`, `composer.json`, `supabase/functions/`에서 프레임워크를 감지합니다. 직접 지정하려면 `--framework`를 사용합니다.
 
 ```bash
 codist scan --framework gogin ./project
@@ -77,56 +77,56 @@ codist scan --framework actix ./project
 codist scan --framework laravel ./project
 ```
 
-## Usage
+## 사용법
 
-### Extract OpenAPI 3.0
+### OpenAPI 3.0 추출
 
 ```bash
 codist scan --openapi ./my-project
 codist scan --openapi -o api.yaml ./my-project
 ```
 
-If the project already has an `openapi.yaml`, codist auto-detects and merges — structure from code, descriptions from existing spec. Dead specs (not registered in router) are dropped.
+기존 `openapi.yaml`이 있으면 자동 병합합니다. 구조는 코드에서, 설명은 기존 명세에서 가져오며 라우터에 없는 항목은 제외합니다.
 
 ```bash
 # Explicit base spec
 codist scan --openapi --base existing-openapi.yaml ./my-project
 ```
 
-### Extract endpoint index (YAML/JSON)
+### 엔드포인트 색인 추출(YAML/JSON)
 
 ```bash
 codist scan ./my-project
 codist scan --json ./my-project
 ```
 
-### Parse DDL migrations
+### DDL 마이그레이션 분석
 
 ```bash
 codist ddl ./migrations -o ./schema
 ```
 
-Supports CREATE/DROP TABLE, ADD/DROP COLUMN, ALTER COLUMN (SET/DROP NOT NULL, SET/DROP DEFAULT, TYPE), ADD/DROP CONSTRAINT, CREATE/DROP INDEX.
+CREATE/DROP TABLE, ADD/DROP COLUMN, ALTER COLUMN(SET/DROP NOT NULL, SET/DROP DEFAULT, TYPE), ADD/DROP CONSTRAINT, CREATE/DROP INDEX를 지원합니다.
 
-### SQL query scaffolding (ratchet workflow)
+### 래칫 방식으로 SQL 쿼리 초안 작성
 
 ```bash
 codist sql next --repo ./repository --queries ./db/query
 codist sql status
 ```
 
-## What it extracts
+## 추출 대상
 
-| Layer | Output |
+| 계층 | 출력 |
 |---|---|
-| Routes | HTTP method, path, handler location, middleware |
-| Request | Body binding type + struct fields, query/form/path params, file uploads |
-| Response | Status codes, body types + struct fields, `json`/`validate` tags |
+| 라우팅 | HTTP 메서드, 경로, 핸들러 위치, 미들웨어 |
+| 요청 | 본문 바인딩 타입과 구조체 필드, 쿼리·폼·경로 매개변수, 파일 업로드 |
+| 응답 | 상태 코드, 본문 타입과 구조체 필드, `json`/`validate` 태그 |
 | OpenAPI | Paths, parameters, requestBody, responses, components/schemas |
-| DDL | Per-table CREATE TABLE snapshots from migration history (ALTER COLUMN supported) |
-| SQL | Repository method skeletons with CRUD type, tables, params, returns |
+| DDL | 마이그레이션 이력에서 테이블별 CREATE TABLE 스냅숏 생성(ALTER COLUMN 지원) |
+| SQL | CRUD 유형, 테이블, 인수, 반환값을 담은 저장소 메서드 초안 |
 
-## Flags
+## 옵션
 
 ```
 codist scan [flags] [project-root]
@@ -147,176 +147,176 @@ codist sql [flags] [repository-dir]
   -o string   Output file path
 ```
 
-## Changelog
+## 변경 이력
 
 ### v0.1.11
 
-**Scanner accuracy fixes from real-world repos.** Validated codist against 7 large open-source projects (Immich, Ghost, Wiki.js, NocoDB, Plane, AppFlowy, Medusa) and fixed 12 extraction defects the synthetic test fixtures never exercised. `go test ./...` green, `filefunc validate` clean, function-level test status (tsma) at 100%.
+**실제 저장소로 스캐너 정확도 개선** Immich, Ghost, Wiki.js, NocoDB, Plane, AppFlowy, Medusa에서 합성 데이터로 발견하지 못한 결함 12건을 수정했습니다. `go test ./...`와 `filefunc validate`를 통과했고 tsma가 모든 함수의 테스트 상태를 확인했습니다.
 
-- **NestJS** — `@Controller(Enum.X)` member-expression paths now resolved (Immich `RouteKey.*` no longer leaks into paths); `@Get(['/a','/b'])` array-path decorators fan out to one endpoint per path (NocoDB 90→553); a comment between decorator and method no longer drops the route; nested DTO/enum schemas are recursively registered and `$ref`/schema casing is preserved (no more `xxxDto[]` pseudo-schemas); scanning a path that already ends in `src/` no longer silently yields 0 (now warns / falls back).
-- **Express** — the usage-fallback router heuristic no longer mistakes `req.get()`/`config.get()`/`model.get()` for routes (Ghost false positives −53%); auth middleware is matched by substring so `authAdminApi`-style guards register security; `res.render`/`res.redirect` and method-default status codes (POST→201, DELETE→204) are inferred; cross-file same-path routes under different mounts are no longer dedup-collapsed.
-- **Django** — custom intermediate base classes (`BaseViewSet`→`ModelViewSet`, `BaseAPIView`→`APIView`) are resolved transitively; `as_view({"get":"list",...})` method dicts are honored instead of single-GET fallback (Plane write-methods 7→219); package `__init__.py` star-import URL aggregation is followed so `include()` prefixes compose correctly.
-- **Actix (Rust)** — `fn() -> Scope` indirect builder registration (`App.service(workspace_scope())`) is resolved across files with scope-prefix synthesis (AppFlowy 1→185 routes).
+- **NestJS** `@Controller(Enum.X)`의 실제 경로를 찾고 `@Get(['/a','/b'])`를 경로별로 분리합니다(NocoDB 90→553). 데코레이터 뒤 주석으로 인한 누락을 고쳤습니다. DTO와 열거형은 재귀 등록하고 `$ref`와 스키마의 대소문자를 보존합니다. 입력 경로가 `src/`로 끝나면 경고하고 대체 경로로 처리합니다.
+- **Express** `req.get()`, `config.get()`, `model.get()` 오인식을 줄였습니다(Ghost 오탐 53% 감소). 인증 미들웨어를 부분 문자열로 식별하고 `res.render`, `res.redirect` 및 기본 응답(POST 201, DELETE 204)을 추론합니다. 마운트가 다른 동일 경로도 보존합니다.
+- **Django** `BaseViewSet`과 `BaseAPIView` 등 중간 클래스의 상속을 추적하고 `as_view({"get":"list",...})`의 메서드 매핑을 반영합니다(Plane 쓰기 메서드 7→219). `__init__.py`의 일괄 가져오기를 따라 `include()` 접두사를 구성합니다.
+- **Actix(Rust)** 여러 파일에 걸친 `fn() -> Scope`와 `App.service(workspace_scope())` 등록을 추적해 경로를 합칩니다(AppFlowy 1→185).
 
 ### v0.1.10
 
-**Function-level test coverage sweep.** Drove every function in the codebase to a measured test status (TestMaster `tsma`): all 1729 functions resolved (PASS at 100% branch coverage, or best-effort DONE where branches are unreachable in isolated unit tests — e.g. `golang.org/x/tools/go/packages.Load` paths needing framework deps not in `go.mod`). Coverage average ~91%, `go test ./...` green.
+**함수별 테스트 점검** tsma로 1,729개 함수를 모두 측정했습니다. 분기 100%는 PASS, 단위 테스트에서 도달하기 어려운 분기(예를 들어 go.mod에 없는 프레임워크가 필요한 `golang.org/x/tools/go/packages.Load`)는 DONE으로 분류했습니다. 평균 커버리지는 약 91%이며 `go test ./...`를 통과했습니다.
 
-- **Tests only** — no production behavior changed; the sweep added/strengthened `*_test.go` across all scanner backends (actix, django, express, fastapi, fastify, flask, fiber, gogin, hono, nestjs, quarkus, spring, laravel, dotnet, echo, zod, supafunc) and `internal/ddl`.
-- **Bug fix (BUG-001 / Phase130)** — `internal/scanner/echo` `resolveCallTarget` now guards `info == nil` (returns `token.NoPos`), matching its sibling resolvers; closes a latent nil-pointer dereference surfaced by the coverage sweep.
+- 모든 스캐너(actix, django, express, fastapi, fastify, flask, fiber, gogin, hono, nestjs, quarkus, spring, laravel, dotnet, echo, zod, supafunc)와 `internal/ddl`의 `*_test.go`를 보강했습니다.
+- **BUG-001 / Phase130** `internal/scanner/echo`의 `resolveCallTarget`에서 `info == nil`이면 `token.NoPos`를 반환하도록 수정해 nil 포인터 역참조를 막았습니다.
 
 ### v0.1.9
 
-**Generated DDL is now executable** (verified against a live PostgreSQL 16 + pgvector). Driven by reproducing a real Prisma-backed stack (Express + TypeScript + Prisma, multi-tenant composite FKs, pgvector embeddings, enums).
+**생성 DDL 실행 검증** Express, TypeScript, Prisma, 다중 테넌트 복합 외래 키, pgvector 임베딩, 열거형을 사용하는 사례를 PostgreSQL 16과 pgvector에서 재현했습니다.
 
-- **Prisma enums** → `CREATE TYPE … AS ENUM (…)` emitted before the tables that use them; enum-valued defaults are quoted (`DEFAULT 'USER'`).
-- **Identifier quoting** — every table/column/enum-type/FK identifier is double-quoted like Prisma does, so reserved-word models (`User`, `Order`) no longer fail with a syntax error and mixed-case names (`orgId`) are preserved instead of folded to lowercase.
-- **FK-aware table ordering** — tables are topologically sorted (referenced tables first) and per-table files get fixed-width numeric prefixes (`00_enums.sql`, `01_…`), so applying them in order satisfies foreign keys. Cycles fall back to a deterministic order with a warning.
+- 테이블보다 먼저 `CREATE TYPE … AS ENUM (…)`을 생성하고 기본값을 `DEFAULT 'USER'`처럼 인용합니다.
+- Prisma처럼 테이블, 열, 열거형, 외래 키 이름을 큰따옴표로 감싸 예약어(`User`, `Order`)와 대소문자(`orgId`)를 보존합니다.
+- 참조 대상을 먼저 배치하도록 위상 정렬하고 `00_enums.sql`, `01_…`과 같은 접두사를 붙입니다. 순환하면 경고하고 일정한 대체 순서를 사용합니다.
 
-**Richer OpenAPI from Express scans:**
+**Express의 OpenAPI 추출 개선**
 
-- **Response status codes** are emitted as strings (`"200"`) per the OpenAPI 3.0 spec.
-- **requestBody from validation schemas** — cross-file Joi schemas (`validate(authValidation.register)`), barrel re-exports (`export { default as x } from './x'`), and validators on chained routes (`router.route().post(validate(...), …)`) are now resolved into `requestBody`/parameters. Works whether the validator is the first argument or follows other middleware, for both Joi and zod.
-- **Security** — `auth(...)` middleware is recognized so protected routes emit `security: [{ bearerAuth: [] }]` with a `bearerAuth` security scheme; public routes stay open.
+- OpenAPI 3.0에 따라 상태 코드를 `"200"`처럼 문자열로 출력합니다.
+- 다른 파일의 Joi 스키마(`validate(authValidation.register)`), 재내보내기(`export { default as x } from './x'`), 체인 라우트(`router.route().post(validate(...), …)`)에서 `requestBody`와 매개변수를 추출합니다. Joi와 zod 모두 미들웨어 순서와 무관하게 지원합니다.
+- `auth(...)`를 감지한 보호 경로에 `security: [{ bearerAuth: [] }]`와 bearerAuth 스키마를 추가합니다. 공개 경로는 유지합니다.
 
-Internal: new `internal/scanner/joi` parser; `internal/prisma`/`internal/ddl` extended; one-file-one-function convention (`filefunc validate` clean); full `go test ./...` green.
+`internal/scanner/joi` 파서를 추가하고 `internal/prisma`와 `internal/ddl`을 확장했습니다. 파일당 함수 하나 원칙에 따라 `filefunc validate`와 `go test ./...`를 통과했습니다.
 
 ### v0.1.8
 
-**CLI migrated to cobra/pflag.** The command layer was rebuilt on `spf13/cobra`, replacing the hand-rolled `flag` dispatch.
+**CLI를 cobra/pflag로 이전** 직접 작성한 `flag` 분기를 `spf13/cobra`로 교체했습니다.
 
-- **Flag position bug fixed** — the standard library `flag` package stops parsing at the first non-flag argument, so `codist scan <path> --openapi -o out.yaml` silently dropped the trailing flags (plain YAML went to stdout, no file written, no error). pflag parses flags and positionals interspersed, so flags now work in any position.
-- Subcommands (`scan`/`ddl`/`prisma`/`sql` + `sql next|status|list|skip|reset`/`version`) are a native cobra command tree with auto-generated help; the manual usage text and `sql` sub-dispatch were removed.
-- **CLI surface change** — single-dash long flags (`-framework`) are no longer accepted (pflag treats them as shorthand groups); use `--framework`. Short flags like `-o` are unchanged.
+- `codist scan <path> --openapi -o out.yaml`에서 경로 뒤 옵션이 무시돼 파일 대신 표준 출력으로 YAML이 나오던 문제를 수정했습니다. pflag는 어느 위치에서나 옵션을 처리합니다.
+- `scan`, `ddl`, `prisma`, `sql`, `sql next|status|list|skip|reset`, `version`을 cobra 명령 트리에 등록하고 도움말을 자동 생성합니다.
+- 긴 옵션은 `-framework` 대신 `--framework`로 표기합니다. `-o` 같은 짧은 옵션은 그대로입니다.
 
-Internal: command builders follow the one-file-one-function convention (`filefunc validate` clean); full `go test ./...` green.
+명령 생성 함수는 파일당 하나씩 두며 `filefunc validate`와 `go test ./...`를 통과했습니다.
 
 ### v0.1.7
 
-**Prisma schema support** (`codist prisma`) — a new subcommand parses `schema.prisma` directly into DDL tables, reusing the `ddl` renderer. For Prisma-backed projects whose DB source-of-truth is the schema file (not raw SQL migrations), the full data model is now extractable.
+**Prisma 지원** `codist prisma`가 `schema.prisma`를 직접 분석하고 `ddl` 렌더러로 전체 데이터 모델을 추출합니다.
 
-- `model` → `CREATE TABLE` (with `@@map`/`@map` table & column name overrides).
-- Scalar vs relation field detection — navigation fields are excluded; `@relation(fields:[...], references:[...])` becomes a `FOREIGN KEY`, including **composite FKs** (e.g. multi-tenant `(entity_id, org_id)` isolation).
-- Type mapping — Prisma scalars → SQL (`DateTime`→`timestamp(3)`, `Json`→`jsonb`, …), `@db.*` native types take precedence, and `Unsupported("vector(768)")` is preserved verbatim (**pgvector**/PostGIS).
-- Constraints — field `@id`/`@@id` (composite PK), `@unique`/`@@unique` (composite UNIQUE), `@@index`, `@default(autoincrement())`→`serial`, `onDelete`/`onUpdate`.
-- Single `schema.prisma` or a `prisma/schema/` directory (multi-file) accepted.
+- `model`에서 `CREATE TABLE`을 생성하고 `@@map`/`@map`으로 테이블·열 이름을 지정합니다.
+- 탐색용 필드는 제외하고 `@relation(fields:[...], references:[...])`에서 `FOREIGN KEY`를 만듭니다. `(entity_id, org_id)` 같은 복합 외래 키도 지원합니다.
+- `DateTime`→`timestamp(3)`, `Json`→`jsonb` 등으로 매핑합니다. `@db.*`가 우선이며 pgvector와 PostGIS의 `Unsupported("vector(768)")` 형태를 보존합니다.
+- `@id`/`@@id`(복합 기본 키), `@unique`/`@@unique`(복합 유일성), `@@index`, `@default(autoincrement())`→`serial`, `onDelete`/`onUpdate`를 지원합니다.
+- 단일 `schema.prisma` 또는 여러 파일이 있는 `prisma/schema/`를 받습니다.
 
-**Express JavaScript support** — the Express scanner now collects `.js`/`.jsx`/`.mjs`/`.cjs` (not just `.ts`). Pure-JS Express projects that previously scanned to 0 endpoints (e.g. `node-express-boilerplate`) now extract correctly, with CommonJS `require()` mount-prefix resolution restored. Extension assumptions unified into a single source list.
+**Express JavaScript 지원** `.ts` 외에 `.js`, `.jsx`, `.mjs`, `.cjs`도 읽습니다. `node-express-boilerplate` 등에서 누락된 경로와 CommonJS `require()`의 접두사 해석을 복구하고 확장자 목록을 통합했습니다.
 
-Internal: new `internal/prisma` package and refactored Express resolver follow the one-file-one-function convention (`filefunc validate` clean); full `go test ./...` green.
+`internal/prisma` 패키지와 Express 분석기를 파일당 함수 하나로 구성했습니다. `filefunc validate`와 `go test ./...`를 통과했습니다.
 
 ### v0.1.6
 
-**Path/route accuracy across frameworks** (the big one — paths were the #1 correctness problem). Validated by re-scanning real-world apps; e.g. Flask `flasky` now emits `/auth/login`, `/api/v1/posts/{id}/comments/` instead of the bare, prefix-stripped `/login`, `/posts/`.
+**경로 정확도 개선** 실제 앱을 다시 스캔했습니다. Flask의 flasky에서 `/login`과 `/posts/`로 잘리던 경로를 `/auth/login`과 `/api/v1/posts/{id}/comments/`로 복원했습니다.
 
-- **Django** — pure `urlpatterns` support: `path()`/`re_path()`, `include()` recursive mounting with prefix composition, function/CBV (`as_view()`) views, `i18n_patterns()` unwrapping. Previously only DRF routers were recognized (router-less apps scanned to 0 endpoints).
-- **Flask** — cross-file `register_blueprint(bp, url_prefix=...)` composition, including import-alias resolution. Blueprint-prefixed paths are no longer dropped.
-- **Hono** — `.tsx` files scanned; `OpenAPIHono` + `app.openapi(createRoute({method,path}))` recognized; cross-file `app.route('/prefix', subApp)` mounts composed via per-`(file, var)` prefix keys.
-- **Echo** — non-literal path args (`e.GET(config.X, h)`) resolved via `go/types`; group-prefix const args resolved; echo v4 **and** v5 import paths recognized; `*` wildcard normalized to `{wildcard}`.
-- **Fastify** — `register(plugin, {prefix})` (incl. async wrapper) and `@fastify/autoload` directory prefixes composed.
-- **Laravel** — fixed malformed `apiResource` path params (`{/product}` → `{product}`), group `prefix` now applied to nested `apiResource`, `routes/api.php` `/api` prefix, chained route handling.
-- **ASP.NET Core** — method-level `[Route("seg")]`/`[HttpGet("seg")]` segments composed onto the controller base path (actions no longer collapse to one path); `{version:apiVersion}` token normalized.
-- **Actix** — multi-line `web::resource().route()` chains, inline-closure handlers, and method-less `.to()` (ANY) resources now detected.
-- Scan hygiene — `tests/`/`__tests__`/`*.test.*` fixtures excluded; duplicate endpoints de-duplicated. Path templates/wildcards normalized; `operationId` doubling removed.
+- **Django** DRF 라우터 외에 `urlpatterns`, `path()`/`re_path()`, 재귀 `include()`, 함수와 `as_view()`, `i18n_patterns()`를 지원합니다.
+- **Flask** 파일 간 별칭을 해석하고 `register_blueprint(bp, url_prefix=...)`의 접두사를 보존합니다.
+- **Hono** `.tsx`와 `OpenAPIHono`, `app.openapi(createRoute({method,path}))`를 인식합니다. `(file, var)`별로 `app.route('/prefix', subApp)` 경로를 합칩니다.
+- **Echo** `go/types`로 `e.GET(config.X, h)`와 그룹 상수를 해석합니다. v4, v5를 지원하고 `*`를 `{wildcard}`로 바꿉니다.
+- **Fastify** 비동기 래퍼를 포함한 `register(plugin, {prefix})`와 `@fastify/autoload` 디렉터리 접두사를 조합합니다.
+- **Laravel** `apiResource`의 `{/product}`를 `{product}`로 수정하고 중첩 그룹, `routes/api.php`의 `/api`와 체인 경로를 처리합니다.
+- **ASP.NET Core** `[Route("seg")]`/`[HttpGet("seg")]`를 컨트롤러 경로에 연결하고 `{version:apiVersion}`을 정규화합니다.
+- **Actix** 여러 줄의 `web::resource().route()`, 인라인 클로저, 메서드 없는 `.to()`(ANY)를 감지합니다.
+- `tests/`, `__tests__`, `*.test.*`와 중복 경로를 제외하고 템플릿과 와일드카드를 정규화하며 `operationId` 반복을 제거합니다.
 
-**Request body schemas** — fiber `c.Bind().Body()`, Flask `request.form`/`request.json` fields, Fastify TypeBox, ASP.NET `[FromBody]` → `requestBody`.
+**요청 본문** Fiber `c.Bind().Body()`, Flask `request.form`/`request.json`, Fastify TypeBox, ASP.NET `[FromBody]`에서 `requestBody`를 추출합니다.
 
-**Response schemas** — a status-code + body-type model was added (Go `c.JSON`/`c.Status`, ASP.NET/Laravel envelopes). Still limited for frameworks that expose little declarative response info (e.g. Flask); richer response extraction is an ongoing follow-up.
+**응답 스키마** Go `c.JSON`/`c.Status`와 ASP.NET·Laravel 응답 형식에 상태 코드와 본문 타입을 추가했습니다. Flask처럼 응답 정보가 적은 경우는 추가 개선이 필요합니다.
 
-Internal: scanner code refactored to the project's one-file-one-function convention (`filefunc validate` clean); full `go test ./...` green.
+파일당 함수 하나로 스캐너를 정리하고 `filefunc validate`와 `go test ./...`를 통과했습니다.
 
 ### v0.1.5
 
-- **Express prefix resolution rewrite** — router instances are now keyed by `(file, varName)` instead of by file, so the same router mounted at multiple prefixes keeps every prefix and multiple routers in one file no longer collapse onto each other. Convergence loop bounded (no runaway).
-- Deterministic scan output — `scanPass2` iterates parsed files in sorted order, `operationId` deduplication walks endpoints by index (not map order), and same method+path collisions resolve by a stable `(File, Line)` tie-break. Identical input now yields byte-identical specs across runs.
-- Duplicate operation warning — `buildSpecNode` emits a stderr warning instead of silently overwriting when two endpoints collapse to the same path+method.
-- **Bug fixes (from `go test ./...`)**:
-  - Actix builder routes (`web::scope().service()...`) no longer recurse infinitely — chain traversal walks down the receiver chain instead of up through ancestors (previously hung/OOM'd).
-  - Laravel `Route::middleware([...])->group()` routes are no longer double-collected by the flat collector, so group middleware (e.g. `auth:sanctum`) is preserved on the endpoint.
-  - Laravel singularization keeps `-us` words intact (`status` no longer becomes `statu`).
-- `go.sum` completeness — transitive test-dependency hashes (testify et al.) added so a fresh clone passes `go test`.
+- **Express** 라우터를 `(file, varName)`으로 구분해 여러 접두사와 같은 파일의 여러 라우터를 보존합니다. 수렴 반복에 상한을 뒀습니다.
+- `scanPass2`의 파일 순서와 `operationId` 중복 처리 순서를 고정했습니다. 경로·메서드 충돌은 `(File, Line)`으로 판정해 같은 입력에서 동일한 바이트를 출력합니다.
+- `buildSpecNode`가 중복 경로·메서드를 표준 오류로 경고합니다.
+- **`go test ./...`에서 발견한 오류 수정**
+  - Actix의 `web::scope().service()...`에서 수신자 방향으로 체인을 순회해 무한 재귀와 메모리 고갈을 막았습니다.
+  - Laravel의 `Route::middleware([...])->group()` 중복 수집을 막고 `auth:sanctum` 같은 미들웨어를 보존합니다.
+  - `status` 등 `-us` 단어의 단수형을 유지합니다.
+- testify 등 간접 테스트 의존성의 해시를 `go.sum`에 추가해 새로 복제한 환경에서도 `go test`를 실행할 수 있습니다.
 
 ### v0.1.4
 
-- **10 new framework scanners** — Flask, Fiber, Echo, Fastify, Hono, Quarkus, Django, ASP.NET Core, Laravel, Actix Web (total 16 frameworks)
-- Flask (Python) — `@app.route()` decorator extraction, Blueprint support
-- Fiber (Go) — `fiber.New()` + `app.Get()` routing, group prefix propagation
-- Echo (Go) — `echo.New()` + `e.GET()` routing, group middleware
-- Fastify (TypeScript) — `fastify.get()` routing, JSON Schema validation extraction
-- Hono (TypeScript) — `app.get()` routing with middleware chain
-- Quarkus (Java) — JAX-RS `@Path`/`@GET`/`@POST` annotation extraction
-- Django (Python) — `urlpatterns` + `ViewSet` + `@api_view` extraction
-- ASP.NET Core (C#) — `[HttpGet]`/`[Route]` attribute extraction, controller routing
-- Laravel (PHP) — `Route::get()` + resource controller + Form Request validation
-- Actix Web (Rust) — `#[get]`/`#[post]` macro routes + `web::resource().route()` builder pattern
-- Express Zod body extraction — `validateRequest({ body: Schema })` middleware → request body schema
-- Express response extraction — `res.status(N).json()` / `res.sendStatus(N)` → response status + kind
-- Express security middleware mapping — `authenticate`/`authorize('admin')` → OpenAPI `security` + roles
+- 스캐너 10종 추가로 총 16개 프레임워크 지원
+- Flask(Python)의 `@app.route()`와 Blueprint 지원
+- Fiber(Go)의 `fiber.New()`, `app.Get()` 라우팅과 그룹 접두사 전파
+- Echo(Go)의 `echo.New()`, `e.GET()` 라우팅과 그룹 미들웨어
+- Fastify(TypeScript)의 `fastify.get()`과 JSON Schema 검증 추출
+- Hono(TypeScript)의 `app.get()` 미들웨어 체인 처리
+- Quarkus(Java)의 JAX-RS `@Path`/`@GET`/`@POST` 애너테이션 추출
+- Django(Python)의 `urlpatterns`, `ViewSet`, `@api_view` 추출
+- ASP.NET Core(C#)의 `[HttpGet]`/`[Route]`와 컨트롤러 라우팅 추출
+- Laravel(PHP)의 `Route::get()`, 리소스 컨트롤러, Form Request 검증
+- Actix Web(Rust)의 `#[get]`/`#[post]` 매크로와 `web::resource().route()` 빌더 지원
+- Express의 `validateRequest({ body: Schema })`에서 Zod 요청 본문 추출
+- `res.status(N).json()`과 `res.sendStatus(N)`에서 응답 상태와 종류 추출
+- `authenticate`/`authorize('admin')`에서 OpenAPI `security`와 역할 추출
 
 ### v0.1.3
 
-- Express (TypeScript) scanner — `app.get()`/`router.post()` function-call routing extraction
-- Cross-file router mounting with `app.use("/prefix", importedRouter)` prefix propagation
-- Multi-level prefix chaining (convergence loop) for nested router mounts
-- `router.route("/:id").get().put()` chain pattern with middleware extraction
-- Named import `{ x }` / alias `{ x as y }` variable name extraction
-- tsconfig `@/*` path alias resolution
-- Function parameter router `(router: express.Router) => {}` recognition
-- forEach dynamic router mount `routes.forEach(r => router.use(r.path, r.route))` extraction
-- Supabase Edge Functions scanner — file-system routing from `supabase/functions/*/index.ts`
-- `serve()`/`Deno.serve()` callback analysis with `req.method` branching
-- Per-method body/response separation for multi-method Edge Functions
-- `const { x } = await req.json()` destructuring + `body.field` dot-access extraction
-- `searchParams.get("x")` query parameter extraction
-- `new Response(..., { status: N })` status code extraction
-- DDL Supabase compatibility — `*.sql` files, `/* */` block comments, `$$` dollar quoting, schema-qualified table names
+- Express(TypeScript)의 `app.get()`/`router.post()` 함수 호출 라우팅 추출
+- 파일 간 `app.use("/prefix", importedRouter)` 접두사 전파
+- 중첩 라우터의 다단계 접두사 수렴 반복
+- `router.route("/:id").get().put()` 체인과 미들웨어 추출
+- 이름 가져오기 `{ x }`와 별칭 `{ x as y }` 추출
+- tsconfig `@/*` 별칭 해석
+- 함수 인수 `(router: express.Router) => {}` 인식
+- `routes.forEach(r => router.use(r.path, r.route))` 동적 마운트 추출
+- Supabase Edge Functions의 `supabase/functions/*/index.ts`에서 경로 추출
+- `serve()`/`Deno.serve()`의 `req.method` 분기 분석
+- 메서드별 Edge Functions 본문과 응답 분리
+- `const { x } = await req.json()` 구조 분해와 `body.field` 접근 추출
+- `searchParams.get("x")` 쿼리 인수 추출
+- `new Response(..., { status: N })` 상태 코드 추출
+- Supabase DDL의 `*.sql`, `/* */` 주석, `$$` 인용, 스키마 한정 테이블 이름 지원
 
 ### v0.1.2
 
-- Spring Boot (Java) scanner — `@RestController`, `@GetMapping`/`@PostMapping`, `@RequestBody`, `@PathVariable`, `@RequestParam` extraction
-- Spring DTO field extraction with Bean Validation (`@NotNull`, `@NotBlank`, `@Size`, `@Min`, `@Max`, `@Email`, `@JsonProperty`)
-- Spring security annotation support (`@PreAuthorize`, `@Secured`, `@RolesAllowed`) → OpenAPI `security`
-- Spring interface inheritance (API-First pattern) — `implements XxxApi` endpoint extraction
-- `ResponseEntity.ok()`/`.status(N)` body analysis for accurate status codes
-- Generic wrapper class field extraction (`PagedResponse<T>` → actual type substitution)
-- Cross-package parent class inheritance for DTO fields
-- Same-file inner class DTO resolution
-- `static final` fields excluded from schemas (`serialVersionUID` etc.)
-- `hasRole('A') or hasRole('B')` multi-role extraction
-- Constant `defaultValue` resolution (`AppConstants.DEFAULT_PAGE_NUMBER` → `"0"`)
-- `@RequestHeader` support (common model `Request.Headers` field added)
-- Array `items` definition in DTO schemas (`List<T>` → proper `items` with `$ref`)
-- `Endpoint.Roles` recognized as authenticated by `isAuthEndpoint()`
+- Spring Boot(Java)의 `@RestController`, `@GetMapping`/`@PostMapping`, `@RequestBody`, `@PathVariable`, `@RequestParam` 추출
+- Bean Validation(`@NotNull`, `@NotBlank`, `@Size`, `@Min`, `@Max`, `@Email`, `@JsonProperty`)을 포함한 Spring DTO 필드 추출
+- `@PreAuthorize`, `@Secured`, `@RolesAllowed`를 OpenAPI `security`에 연결
+- Spring 인터페이스 상속 `implements XxxApi`에서 엔드포인트 추출
+- `ResponseEntity.ok()`/`.status(N)`의 상태 코드 분석
+- `PagedResponse<T>`의 실제 타입 치환
+- 다른 패키지의 부모 클래스에서 DTO 필드 상속
+- 같은 파일의 내부 클래스 DTO 해석
+- `serialVersionUID` 등 `static final` 필드 제외
+- `hasRole('A') or hasRole('B')`에서 여러 역할 추출
+- `defaultValue` 상수 해석(`AppConstants.DEFAULT_PAGE_NUMBER` → `"0"`)
+- `@RequestHeader`와 공통 모델 `Request.Headers` 추가
+- DTO의 `List<T>`를 `$ref`가 있는 `items`로 정의
+- `isAuthEndpoint()`가 `Endpoint.Roles`를 인증 필요로 인식
 
 ### v0.1.1
 
-- OpenAPI `$ref` schema generation for named types (placeholder when fields unavailable)
-- Unique `operationId` for inherited controllers (path prefix dedup)
-- `required`/`enum`/`minLength`/`maxLength`/`minimum`/`maximum` constraints in OpenAPI
-- `default: None` → `null` conversion for FastAPI query params
-- NestJS generic type substitution in BaseController factory pattern
-- OpenAPI `securitySchemes` + per-endpoint `security` from Guard/Depends
-- `OmitType([...] as const)` array extraction fix
-- `setGlobalPrefix` detection in non-main.ts files
-- FastAPI `include_router(module.router)` attribute childVar support
-- Primitive type inline schema (`bool` → `type: boolean`, not `$ref`)
-- Pydantic/SQLModel inheritance field merging (parent → child)
-- Multi-hop `include_router` prefix propagation with convergence loop
-- DTO factory (`OmitType`/`PartialType`) optional/validate preservation
-- `@Param()` keyless pattern → path template variable name extraction
-- `@IsEnum(TaskStatus)` → cross-file enum member value extraction
-- FastAPI `required` array from `hasDefault` + `Field(default=...)` analysis
-- NestJS barrel `export * from` re-export DTO resolution
-- Comma-separated `from ... import a, b, c` dotted_name parsing fix
+- 이름 있는 타입용 OpenAPI `$ref` 생성(필드 미확인 시 자리표시자)
+- 경로 접두사 중복을 제거해 상속 컨트롤러별 `operationId` 생성
+- OpenAPI의 `required`/`enum`/`minLength`/`maxLength`/`minimum`/`maximum` 제약 지원
+- FastAPI 쿼리의 `default: None`을 `null`로 변환
+- NestJS BaseController 팩토리의 제네릭 치환
+- Guard/Depends에서 `securitySchemes`와 엔드포인트별 `security` 추출
+- `OmitType([...] as const)` 배열 추출 수정
+- main.ts 외부에서도 `setGlobalPrefix` 감지
+- FastAPI `include_router(module.router)`의 속성 childVar 지원
+- 기본형 인라인 스키마(`bool` → `type: boolean`)
+- Pydantic/SQLModel 상속 필드를 부모에서 자식으로 병합
+- 수렴 반복으로 다단계 `include_router` 접두사 전파
+- DTO 팩토리(`OmitType`/`PartialType`)의 선택 및 검증 속성 유지
+- 키 없는 `@Param()`에서 경로 변수 추출
+- `@IsEnum(TaskStatus)`에서 파일 간 열거형 값 추출
+- FastAPI의 `hasDefault`와 `Field(default=...)`로 `required` 배열 생성
+- NestJS `export * from`에서 다시 내보낸 DTO 해석
+- `from ... import a, b, c`의 dotted_name 파싱 수정
 
 ### v0.1.0
 
-- Initial release
-- Go+Gin, NestJS, FastAPI endpoint extraction
-- OpenAPI 3.0 spec generation with base spec merging
-- DDL migration parsing (CREATE/ALTER/DROP TABLE)
-- SQL query scaffolding with ratchet workflow
+- 첫 배포
+- Go+Gin, NestJS, FastAPI 엔드포인트 추출
+- 기본 명세와 병합한 OpenAPI 3.0 생성
+- DDL 마이그레이션 분석(CREATE/ALTER/DROP TABLE)
+- 래칫 방식으로 SQL 쿼리 초안 생성
 
-## License
+## 라이선스
 
 MIT
